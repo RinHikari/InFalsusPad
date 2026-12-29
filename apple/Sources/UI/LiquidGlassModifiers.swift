@@ -5,7 +5,7 @@ extension View {
     /// Completely static interactive Liquid Glass capsule for floating top-bar controls (`ESC`, `R`, `⚙ 设置`).
     /// - iOS/iPadOS 26.0+: Pure static `.glassEffect(.regular.interactive(), in: Capsule())`
     ///   (no dynamic tint, no extra GlassEffectContainer, no artificial border).
-    /// - iOS 15–25 fallback (e.g. iPhone 13 iOS 17.4.1): `.background(.ultraThinMaterial, in: Capsule())`.
+    /// - iOS 15–18 fallback (e.g. iPhone 13 iOS 17.4.1): `.background(.ultraThinMaterial, in: Capsule())`.
     @ViewBuilder
     func staticInteractiveGlassCapsule() -> some View {
         #if compiler(>=6.2)
@@ -21,7 +21,7 @@ extension View {
 
     /// Static floating Liquid Glass capsule for the top-left status pill.
     /// - iOS/iPadOS 26.0+: Pure static `.glassEffect(.regular, in: Capsule())`.
-    /// - iOS 15–25 fallback: `.background(.ultraThinMaterial, in: Capsule())`.
+    /// - iOS 15–18 fallback: `.background(.ultraThinMaterial, in: Capsule())`.
     @ViewBuilder
     func passiveGlassCapsule() -> some View {
         #if compiler(>=6.2)
@@ -39,7 +39,7 @@ extension View {
     /// - Stationary (does not scroll), providing true real-time backdrop refraction & blur.
     /// - iOS/iPadOS 26.0+: Pure `.glassEffect(.regular, in: RoundedRectangle(cornerRadius: cornerRadius, style: .continuous))`
     ///   with NO extra material underneath, NO artificial strokeBorder, and NO outer `.clipShape(...)`.
-    /// - iOS 15–25 fallback: `.background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: cornerRadius, style: .continuous))`.
+    /// - iOS 15–18 fallback: `.background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: cornerRadius, style: .continuous))`.
     @ViewBuilder
     func floatingGlassDrawerSurface(cornerRadius: CGFloat = 26) -> some View {
         let shape = RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)

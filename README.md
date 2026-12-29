@@ -48,7 +48,7 @@ InFalsusPad/
 | --- | --- | --- |
 | **Windows** | Windows 10 1809+ / Windows 11 | `x64`（绿色自包含，免装 .NET / Windows App Runtime） |
 | **Android** | Android 7.0 (API 24)+ | Android 12+ 启用 Monet 动态取色与硬件模糊 |
-| **iOS / iPadOS** | iOS 15.0+ / iPadOS 15.0+ | iOS/iPadOS 26+ 启用原生 Liquid Glass，iOS 15–25 自动降级材质 |
+| **iOS / iPadOS** | iOS 15.0+ / iPadOS 15.0+ | iOS/iPadOS 26+ 启用原生 Liquid Glass，iOS/iPadOS 15–18 自动降级材质 |
 
 ---
 
