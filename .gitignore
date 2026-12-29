@@ -1,0 +1,56 @@
+# === Releases & Distribution Archives ===
+Releases/
+
+# === General Build Artifacts & Logs ===
+bin/
+obj/
+build/
+publish/
+DerivedData/
+*.log
+*.pdb
+*.nupkg
+*.pri
+*.msix
+*.appx
+*.exe
+*.dll
+*.apk
+*.aab
+*.ipa
+*.zip
+*.dSYM
+*.dSYM.zip
+
+# === Signing Credentials & Certificates ===
+*.jks
+*.keystore
+*.p12
+*.mobileprovision
+*.cer
+*.pfx
+
+# === Windows / WinUI 3 ===
+desktop/tools/
+config.json
+custom_bg.jpg
+*.user
+*.suo
+
+# === Android / Gradle ===
+.gradle/
+android/local.properties
+
+# === Apple / Xcode ===
+apple/*.xcodeproj/
+apple/*.xcworkspace/
+apple/Pods/
+
+# === IDE & OS ===
+.vs/
+.idea/
+.vscode/
+*.iml
+.DS_Store
+Thumbs.db
+desktop.ini

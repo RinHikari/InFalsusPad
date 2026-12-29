@@ -1,0 +1,139 @@
+name: Build InFalsusPad
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  build-android:
+    name: Build Android (APK)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Setup Gradle 8.9
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+
+      - name: Build Android Release APK
+        working-directory: android
+        run: |
+          gradle assembleRelease --no-daemon --stacktrace
+          mkdir -p ../artifacts
+          cp app/build/outputs/apk/release/app-release.apk ../artifacts/InFalsusPad-v2.027-android.apk
+
+      - name: Upload Android APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: InFalsusPad-android
+          path: artifacts/InFalsusPad-v2.027-android.apk
+          retention-days: 14
+          if-no-files-found: error
+
+  build-ios:
+    name: Build iOS / iPadOS (Unsigned IPA)
+    runs-on: macos-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Select Xcode 26 if available
+        run: |
+          XCODE_26=$(ls -d /Applications/Xcode_26*.app 2>/dev/null | sort -V | tail -n 1 || true)
+          if [ -n "$XCODE_26" ]; then
+            sudo xcode-select -s "$XCODE_26/Contents/Developer"
+          fi
+          xcodebuild -version
+
+      - name: Install XcodeGen
+        run: |
+          if ! command -v xcodegen >/dev/null 2>&1; then
+            brew install xcodegen
+          fi
+
+      - name: Generate Xcode project & build unsigned IPA
+        working-directory: apple
+        run: |
+          xcodegen generate
+          xcodebuild \
+            -project InFalsusPad.xcodeproj \
+            -scheme InFalsusPad \
+            -configuration Release \
+            -sdk iphoneos \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            clean build
+
+          mkdir -p ../artifacts Payload
+          cp -R build/Build/Products/Release-iphoneos/InFalsusPad.app Payload/
+          find Payload/InFalsusPad.app -name "_CodeSignature" -type d -exec rm -rf {} +
+          zip -r ../artifacts/InFalsusPad-v2.027-ios-unsigned.ipa Payload
+
+      - name: Upload iOS unsigned IPA artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: InFalsusPad-ios
+          path: artifacts/InFalsusPad-v2.027-ios-unsigned.ipa
+          retention-days: 14
+          if-no-files-found: error
+
+  build-windows:
+    name: Build Windows (WinUI 3 Portable)
+    runs-on: windows-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup .NET 8 SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+
+      - name: Publish WinUI 3 self-contained portable directory
+        shell: pwsh
+        run: |
+          $outDir = "publish-win"
+          dotnet publish "desktop/InFalsusPad.csproj" `
+            -c Release `
+            -r win-x64 `
+            -p:Platform=x64 `
+            --self-contained true `
+            -p:WindowsAppSDKSelfContained=true `
+            -p:WindowsPackageType=None `
+            -p:PublishSingleFile=false `
+            -o "$outDir"
+
+          $keep = @('Assets', 'Microsoft.UI.Xaml', 'runtimes', 'tools', 'zh-CN', 'en-us')
+          Get-ChildItem -LiteralPath "$outDir" -Directory |
+            Where-Object { $_.Name -match '^[a-z]{2,3}(-[A-Za-z0-9]{2,8}){1,2}$' -and ($keep -notcontains $_.Name) } |
+            Remove-Item -Recurse -Force
+          $diag = @('createdump.exe', 'mscordaccore.dll', 'mscordbi.dll', 'Microsoft.DiaSymReader.Native.amd64.dll')
+          Get-ChildItem -LiteralPath "$outDir" -File |
+            Where-Object { ($diag -contains $_.Name) -or ($_.Name -like 'mscordaccore_*.dll') -or ($_.Extension -eq '.xml') } |
+            Remove-Item -Force
+          Get-ChildItem -LiteralPath "$outDir" -Recurse -Filter "*.pdb" -File | Remove-Item -Force
+
+          Copy-Item "THIRD_PARTY_NOTICES.md" -Destination (Join-Path "$outDir" "THIRD_PARTY_NOTICES.md") -Force
+          New-Item -ItemType Directory -Force -Path "artifacts" | Out-Null
+          Compress-Archive -Path "$outDir/*" -DestinationPath "artifacts/InFalsusPad-v2.027-win-x64.zip" -Force
+
+      - name: Upload Windows portable zip artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: InFalsusPad-windows
+          path: artifacts/InFalsusPad-v2.027-win-x64.zip
+          retention-days: 14
+          if-no-files-found: error

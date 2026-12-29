@@ -1,0 +1,35 @@
+name: InFalsusPad
+options:
+  bundleIdPrefix: com.infalsuspad
+  deploymentTarget:
+    iOS: "15.0"
+  xcodeVersion: "16.0"
+
+settings:
+  base:
+    SWIFT_VERSION: "5.9"
+    TARGETED_DEVICE_FAMILY: "1,2"
+    MARKETING_VERSION: "2.027"
+    CURRENT_PROJECT_VERSION: "20002"
+    IPHONEOS_DEPLOYMENT_TARGET: "15.0"
+    CODE_SIGNING_ALLOWED: "NO"
+    CODE_SIGNING_REQUIRED: "NO"
+    CODE_SIGN_IDENTITY: ""
+    ENABLE_BITCODE: "NO"
+    INFOPLIST_FILE: "Resources/Info.plist"
+
+targets:
+  InFalsusPad:
+    type: application
+    platform: iOS
+    deploymentTarget: "15.0"
+    sources:
+      - path: Sources
+      - path: Resources/Assets.xcassets
+    settings:
+      base:
+        PRODUCT_NAME: InFalsusPad
+        PRODUCT_BUNDLE_IDENTIFIER: com.infalsuspad.v2
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        GENERATE_INFOPLIST_FILE: "NO"
+        INFOPLIST_FILE: "Resources/Info.plist"
